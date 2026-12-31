@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心迹 · 亲密关系与心动倾向深度测评</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg-paper: #F7F3EC;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EFEAE1;
+      --ink: #1F1B18;
+      --ink-muted: #6A6158;
+      --ink-light: #968D83;
+      --line: #E3DBD0;
+      --accent: #B84A39;
+      --accent-soft: #F6EAE6;
+      --sage: #3F665D;
+      --sage-soft: #E6F0ED;
+      --indigo: #405069;
+      --amber: #A67638;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(184, 74, 57, 0.065), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(63, 102, 93, 0.065), transparent 40%);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-serif-sc {
+      font-family: "Noto Serif SC", "Songti SC", "STSong", "Georgia", serif;
+    }
+
+    .editorial-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(31, 27, 24, 0.045);
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #FCFBF9;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: #FFFCFA;
+      box-shadow: 0 6px 16px rgba(184, 74, 57, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 6px 20px rgba(184, 74, 57, 0.12);
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid #D5CCC0;
+      background: #FFFFFF;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      shrink: 0;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn.selected .option-key {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(31, 27, 24, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #FFFFFF;
+      background: var(--ink);
+    }
+
+    .fade-in {
+      animation: fadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .breathe {
+      animation: breathe 1.8s ease-in-out infinite;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #1F1B18;
+      color: #F7F3EC;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 12px 28px rgba(31, 27, 24, 0.22);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="py-5 px-4 sm:py-8 sm:px-6 flex flex-col items-center">
+  <div class="w-full max-w-2xl mx-auto flex flex-col flex-1">
+    <!-- Top Editorial Bar -->
+    <header class="flex items-center justify-between gap-4 pb-5 border-b border-[#E3DBD0]">
+      <div class="flex items-center gap-3">
+        <button id="homeBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
+          <span class="w-8 h-8 rounded-full bg-[#1F1B18] text-[#F7F3EC] flex items-center justify-center font-serif-sc text-sm font-semibold group-hover:bg-[#B84A39] transition">
+            心
+          </span>
+          <div>
+            <p class="text-sm font-semibold tracking-wide text-[#1F1B18] leading-none">心迹测评</p>
+            <p class="text-[11px] text-[#968D83] mt-0.5 tracking-wider uppercase">Heartprint Profile</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="muteBtn" type="button" aria-label="切换音效" title="切换音效" class="w-9 h-9 rounded-full border border-[#E3DBD0] bg-white/70 hover:bg-white flex items-center justify-center text-[#6A6158] hover:text-[#1F1B18] transition cursor-pointer">
+          <svg id="soundOnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="methodologyBtn" type="button" class="px-3.5 py-2 rounded-full border border-[#E3DBD0] bg-white/70 hover:bg-white text-xs font-medium text-[#6A6158] hover:text-[#1F1B18] transition cursor-pointer">
+          计分原理
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="appContainer" class="flex-1 py-6 sm:py-8">
+      <!-- Dynamic views injected here -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="pt-4 border-t border-[#E3DBD0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-[#968D83]">
+      <span>本测评为自我探索工具，结果由你在浏览器本地即时计算，不上传任何数据。</span>
+      <span id="footerMeta">10 题 · 五维关系图谱 + 依恋倾向解析</span>
+    </footer>
+  </div>
+
+  <!-- Methodology Modal -->
+  <div id="methodModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1F1B18]/45 backdrop-blur-sm">
+    <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto editorial-card p-6 sm:p-7 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-sc text-xl font-bold text-[#1F1B18]">计分与解析原理</h3>
+        <button id="closeMethodBtn" type="button" aria-label="关闭" class="w-8 h-8 rounded-full flex items-center justify-center text-[#6A6158] hover:bg-[#EFEAE1] transition cursor-pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm text-[#4A433C] leading-relaxed">
+        <p>这份测评不做娱乐化的固定彩蛋，而是采用<strong>双层加权模型</strong>，同时评估你在亲密关系里的“吸引动机”与“情绪应对模式”：</p>
+        <div class="space-y-2 rounded-xl bg-[#F7F3EC] p-4 border border-[#E3DBD0]">
+          <p class="font-semibold text-[#1F1B18] text-xs tracking-wider uppercase mb-2">第一层 · 五大心动维度</p>
+          <p><strong class="text-[#B84A39]">稳定托底：</strong>看重言行一致、可预测性、危机时的担当。</p>
+          <p><strong class="text-[#3F665D]">情绪共频：</strong>渴望被深层听懂、接住细腻感受与灵魂共振。</p>
+          <p><strong class="text-[#A67638]">生活温度：</strong>偏爱落到日常细节的偏爱、照顾与烟火气。</p>
+          <p><strong class="text-[#405069]">边界清醒：</strong>重视自我空间、情绪独立与理性沟通。</p>
+          <p><strong class="text-[#7C5368]">心动张力：</strong>追求新鲜感、审美契合与共同成长的火花。</p>
+        </div>
+        <div class="space-y-2 rounded-xl bg-[#F7F3EC] p-4 border border-[#E3DBD0]">
+          <p class="font-semibold text-[#1F1B18] text-xs tracking-wider uppercase mb-2">第二层 · 依恋与防御倾向</p>
+          <p>部分关键场景（如消息延迟、争执冷战、边界冲突）会同时计入<strong>安全锚定</strong>、<strong>敏锐追寻</strong>、<strong>独立防御</strong>三个反应倾向，用来分析你在压力下的本能反应与盲点。</p>
+        </div>
+        <p class="text-xs text-[#857C72]">提醒：每个人在不同阶段、面对不同对象时的偏好会动态变化。这份报告更适合帮你看见自己“当下的真实需求”，而不是贴上终身标签。</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    const DIM_META = {
+      stability: {
+        key: "stability",
+        label: "稳定托底",
+        short: "稳定",
+        color: "#B84A39",
+        archetype: "守望者",
+        english: "The Anchor",
+        tagline: "心动不是肾上腺素飙升，而是尘埃落定时的踏实。",
+        coreDesc: "你的底层判断逻辑非常务实且清醒：相比于热烈但飘忽的浪漫，你更能敏锐地捕捉一个人“是否说话算数、在情绪低谷时是否稳得住”。能让你真正卸下防备的人，往往具备极强的一致性和承托力。",
+        blindSpot: "对“不确定性”的容忍度偏低。有时对方只是短暂忙碌或情绪波动，你可能会先在心里把关系降温，以保护自己不受伤。",
+        needMore: "练习在尚未完全确定时，也允许自己表达一点点真实的期待与脆弱。"
+      },
+      resonance: {
+        key: "resonance",
+        label: "情绪共频",
+        short: "共频",
+        color: "#3F665D",
+        archetype: "共情者",
+        english: "The Resonator",
+        tagline: "你真正爱上的，是自己在一个人面前被完整听懂的感觉。",
+        coreDesc: "对你而言，亲密关系最核心的燃料是“心理可见性”。外在条件再好，如果聊不到同一频率、情绪落下去没有回音，你很快就会感到孤独。真正能留住你的人，懂得回应你话语背后的潜台词。",
+        blindSpot: "容易把“对方没及时察觉我的情绪”直接等价为“他不够爱我”。过度解读沉默会让你在关系中消耗大量精力。",
+        needMore: "把期待从“希望你主动懂我”转化成“直接告诉你我现在需要什么”。"
+      },
+      warmth: {
+        key: "warmth",
+        label: "生活温度",
+        short: "温度",
+        color: "#A67638",
+        archetype: "织暖者",
+        english: "The Caretaker",
+        tagline: "爱意藏在顺手递来的温水里，和每一个没忘掉的小事中。",
+        coreDesc: "你是典型的行动派感知者。宏大的承诺很难直接说服你，但具体的偏爱却能瞬间击中你——记得你的忌口、留意你的疲惫、在细节里把你排在前面。你会用同样细腻的方式回馈对方。",
+        blindSpot: "容易默默积攒付出，不好意思直接开口索取回报。当对方天生粗线条时，你可能会在一次次小失望里悄然攒够退场的心情。",
+        needMore: "坦然承认“我也需要被偏爱和照顾”，及时给对方的粗心提供具体指引。"
+      },
+      autonomy: {
+        key: "autonomy",
+        label: "边界清醒",
+        short: "边界",
+        color: "#405069",
+        archetype: "栖自由者",
+        english: "The Sovereign",
+        tagline: "好的关系不是融化彼此，而是两棵并排生长的树。",
+        coreDesc: "你在感情中保留着难得的自我秩序。你不喜欢过度盘问、情绪绑架或失去生活重心，真正能吸引你的人，一定是自身充盈、懂得尊重边界、遇事能直接体面沟通的成熟个体。",
+        blindSpot: "当伴侣陷入焦虑并渴望高密度安抚时，你的理性与克制容易被对方误读成“冷漠”或“不在乎”，从而加剧对方的不安。",
+        needMore: "在需要独处空间前，先给对方一句明确的时间预期与安抚（例如“我缓一小时就来找你”）。"
+      },
+      chemistry: {
+        key: "chemistry",
+        label: "心动张力",
+        short: "张力",
+        color: "#7C5368",
+        archetype: "逐光者",
+        english: "The Spark",
+        tagline: "真正让人上瘾的，是灵魂之间持续产生新火花的可能。",
+        coreDesc: "你拒绝一潭死水的关系。审美契合、幽默感、新鲜的视角以及彼此激发出的生命力，是你保持爱意的核心动力。你会不自觉地被有独特气质、对世界保持好奇心的人深深吸引。",
+        blindSpot: "容易把“关系进入平淡期”误判为“不爱了”。如果误把剧烈的情绪拉扯当成心动张力，可能会在消耗型关系里反复徘徊。",
+        needMore: "分清“令人安心的鲜活感”和“让人内耗的刺激感”，学会在日常里共同创造新体验。"
+      }
+    };
+
+    const PAIR_INSIGHTS = {
+      "stability+resonance": "你追求的是一种很少见的组合：既要脚踏实地的确定感，又要灵魂深处被听懂的细腻。你不容易凑合，但一旦选定，会是非常忠诚且富有情感深度的伴侣。",
+      "stability+warmth": "你是典型的“长期主义经营者”。你把爱看作一场踏实过日子的合作，看重承诺落地和日常照拂。跟你在一起的人，往往能体验到最实在的安稳与被照顾感。",
+      "stability+autonomy": "理性、克制、重承诺是你的鲜明底色。你不爱无休止的猜忌和戏剧化冲突，偏好透明高效的相处模式。你需要的是能与你并肩规划未来的战友型伴侣。",
+      "stability+chemistry": "你内心住着一个谨慎的观察者和一个渴望火花的人。平日里你冷静挑剔，但真正能打破你防线的，往往是那个“既让你安心，又不断给你惊喜”的例外。",
+      "resonance+stability": "你的内心细腻敏感，所以比别人更需要一个稳得住的“情感容器”。你渴望的不是漂泊的浪漫，而是一个可以让你放心袒露脆弱、永远有回音的港湾。",
+      "resonance+warmth": "你拥有极高的情感感知力，既能捕捉情绪波动，也愿意用行动抚慰对方。在关系里你很容易倾注真心，但也最需要一个懂得珍惜你细腻、不辜负你温柔的人。",
+      "resonance+autonomy": "你既渴望高质量的精神对话，又需要充足的独处消化时间。你会很快被“懂分寸又有深度”的人吸引，而讨厌浮于表面的寒暄和过度黏人的控制。",
+      "resonance+chemistry": "你是天生为灵魂共振而活的类型。一段没有思想交流与审美火花的关系很难留住你。你把恋爱看作彼此照亮与自我探索的旅程，对情感纯度要求极高。",
+      "warmth+stability": "你在细节里寻找安全感，在规律中感受爱意。对你来说，“一直都在且愿意为你花心思”胜过一切华丽的告白。你擅长用持续的小确幸把感情养得很厚实。",
+      "warmth+resonance": "你的温柔不止停留在照顾生活，更在于愿意走进对方的情绪里。你很容易在不知不觉中变成关系里的“托底者”，记得偶尔也要停下来问问自己委不委屈。",
+      "warmth+autonomy": "你在生活里体贴周到，但在原则和自我节奏上毫不含糊。你喜欢互相照顾、但不过度干涉的清爽相处方式，最欣赏有礼貌、知感恩且各自有生活的伴侣。",
+      "warmth+chemistry": "你既享受烟火气里的踏实温柔，也爱在平凡日子里制造小浪漫。你会认真对待纪念日、拍照、吃饭这类小事，把爱变成既有温度又有记忆点的日常。",
+      "autonomy+stability": "你拥有极强的情绪自持力和现实判断力。在感情里你不轻易依附任何人，但只要决定建立长期关系，就会认真负责、保持边界清晰。",
+      "autonomy+resonance": "你是一个外冷内热、很有筛选标准的人。大多数人只能看到你的理性独立，只有真正走进你精神世界、尊重你节奏的人，才能看到你柔软坦诚的一面。",
+      "autonomy+warmth": "你不喜欢口头上黏糊糊的缠绵，更习惯用不声不响的行动表达在意。你的爱带着清爽的克制——需要空间时不打扰，需要帮助时一定会搭把手。",
+      "autonomy+chemistry": "你迷恋那种“强强联合、各自闪光”的张力。最让你心动的，是彼此都有独立精彩的世界，却依然愿意在某个时刻回头欣赏对方、并肩探索未知。",
+      "chemistry+stability": "你容易被有魅力、有故事感的人吸引，但最终决定能不能走长远的，是你清醒的底线——对方必须足够靠谱，能承接住你对未来的认真。",
+      "chemistry+resonance": "你的心动往往来得快而深，像一场思维与情绪的共振。你很难接受平庸的伴侣，真正能抓住你的，是那个能和你聊到凌晨、彼此眼神有光的人。",
+      "chemistry+warmth": "你喜欢有生命力又懂得生活情趣的人。恋爱对你来说是一场带着温度的冒险——既要一起去看更大的世界，也要一起好好吃每一顿饭。",
+      "chemistry+autonomy": "你最讨厌被关系困住。理想的伴侣更像是你最合拍的旅伴：拥有相似的好奇心，彼此激发出更好的自己，同时绝不以爱的名义限制对方。"
+    };
+
+    const QUESTIONS = [
+      {
+        id: "q1",
+        tag: "初次心动",
+        title: "初识一个人时，哪一种瞬间最容易让你突然对TA产生好感？",
+        hint: "抛开外貌滤镜，回想最击中你的那一刻",
+        options: [
+          {
+            label: "场面有点尴尬或混乱时，TA不慌不忙把事情接住、妥善安顿好",
+            scores: { stability: 4, autonomy: 1 },
+            att: { secure: 2 },
+            trace: "你在关系启动期就本能地扫描“承压能力”——比起甜言蜜语，镇定可靠的处事方式最能快速瓦解你的防备。"
+          },
+          {
+            label: "随口说出一句你藏在心里很久、从来没向别人解释过的话",
+            scores: { resonance: 4, chemistry: 1 },
+            att: { secure: 1, anxious: 1 },
+            trace: "你对“被深层看见”的渴望很强，一句精准的共鸣就能在瞬间拉近你与一个人的心理距离。"
+          },
+          {
+            label: "不声不响记住你的小偏好，下次见面时很自然地准备好了",
+            scores: { warmth: 4, stability: 1 },
+            att: { secure: 2 },
+            trace: "你的心动雷达高度敏感于“行动里的细心”，比起被嘴上喜欢，被具体记住更能让你觉得真实。"
+          },
+          {
+            label: "聊起自己热爱的领域时眼睛发光，同时也很有分寸感不刻意讨好",
+            scores: { chemistry: 3, autonomy: 3 },
+            att: { secure: 1, avoidant: 1 },
+            trace: "真正吸引你的是“自带能量且不卑不亢”的气质——你不缺追随者，而会被同样有主见的人吸引。"
+          }
+        ]
+      },
+      {
+        id: "q2",
+        tag: "脆弱时刻",
+        title: "当你经历极度疲惫或委屈的一天，回到家最希望对方怎么做？",
+        hint: "人最真实的情感需求，往往在能量最低时显现",
+        options: [
+          {
+            label: "先抱抱我、听我说完，别急着分析对错，让我觉得情绪被接住了",
+            scores: { resonance: 4, warmth: 1 },
+            att: { anxious: 1, secure: 1 },
+            trace: "低能量时你优先需要“情绪托底”而非解决方案，被否定或被讲道理会让你瞬间关闭表达欲。"
+          },
+          {
+            label: "直接帮我点好喜欢的晚饭、把家里的琐事处理完，少问我怎么做",
+            scores: { warmth: 4, stability: 1 },
+            att: { secure: 2 },
+            trace: "你在疲惫期最看重“减负式照顾”，不用动脑、被稳稳安排妥当会给你极大的安全感。"
+          },
+          {
+            label: "说一句“不管怎样我都在”，等我缓过来再陪我一起梳理下一步",
+            scores: { stability: 4, resonance: 1 },
+            att: { secure: 2 },
+            trace: "你需要的是“既不慌乱也不逃避的在场”，确信对方不会因为你的低谷而动摇。"
+          },
+          {
+            label: "安静陪在附近，给我一点独处消化的空间，别追问太多问题",
+            scores: { autonomy: 4 },
+            att: { avoidant: 2 },
+            trace: "你的情绪恢复机制高度依赖自我消化；此时过度的关切反而会让你感到窒息和压力。"
+          }
+        ]
+      },
+      {
+        id: "q3",
+        tag: "信息节奏",
+        title: "对方平时回复很快，今天却突然半天没回消息，你心里的第一反应通常是？",
+        hint: "选最接近直觉的瞬间念头，而不是最理智的答案",
+        options: [
+          {
+            label: "应该在忙工作或处理事情，等TA忙完自然会解释，我先做自己的事",
+            scores: { autonomy: 3, stability: 2 },
+            att: { secure: 3 },
+            trace: "你内心有较稳定的安全基线，能把“暂时失联”和“关系变淡”区分开来，不易陷入无端猜忌。"
+          },
+          {
+            label: "有点在意，会悄悄回想上一句自己是不是说错了什么话",
+            scores: { resonance: 3, stability: 1 },
+            att: { anxious: 3 },
+            trace: "你的情感雷达偏敏锐，面对关系里的空白时容易先自我归因，通过预演最坏情况来提前保护自己。"
+          },
+          {
+            label: "如果超过平时习惯的节奏，会直接轻松问一句“今天很忙吗？”",
+            scores: { stability: 3, warmth: 2 },
+            att: { secure: 2, anxious: 1 },
+            trace: "你重视关系里的可预测性，同时具备把不安转化为直接沟通的能力，不喜欢憋着内耗。"
+          },
+          {
+            label: "其实松了口气，刚好我也不喜欢随时都要保持在线汇报",
+            scores: { autonomy: 4, chemistry: 1 },
+            att: { avoidant: 3 },
+            trace: "你在高频联系中容易感到被束缚，适当的失联窗口反而让你觉得轻松、有呼吸感。"
+          }
+        ]
+      },
+      {
+        id: "q4",
+        tag: "日常偏爱",
+        title: "下面哪一件“不怎么花哨的小事”，最容易让你觉得“没爱错人”？",
+        hint: "真正撑起长期关系的，往往是重复出现的小动作",
+        options: [
+          {
+            label: "手机里有一个小备忘录，记着你提过的忌口、尺码和想去的小店",
+            scores: { warmth: 4, resonance: 1 },
+            att: { secure: 2 },
+            trace: "你把“持续的记忆与留心”当作爱意的硬通货，认为真正把你放在心上的人不会总靠临时抱佛脚。"
+          },
+          {
+            label: "无论去哪、晚归多久，都会提前报备一句，从不让你悬着心等",
+            scores: { stability: 4, warmth: 1 },
+            att: { secure: 2 },
+            trace: "“言出有交代”是你判断尊重与责任感的核心标尺，确定性对你来说就是最顶级的浪漫。"
+          },
+          {
+            label: "在外面看到好玩的风景、好笑的梗或一本书，第一反应是分享给你",
+            scores: { chemistry: 3, resonance: 3 },
+            att: { secure: 1 },
+            trace: "你渴望成为对方精神世界里的“第一分享对象”，这代表你们始终活在同一个频道里。"
+          },
+          {
+            label: "在亲友面前坚定维护你的决定，但也尊重你保留自己的小秘密",
+            scores: { autonomy: 3, stability: 2 },
+            att: { secure: 2, avoidant: 1 },
+            trace: "你在亲密中极其看重“体面与分寸”——对外一致，对内保留边界，是让你最舒服的成熟爱意。"
+          }
+        ]
+      },
+      {
+        id: "q5",
+        tag: "长期张力",
+        title: "过了热恋期之后，什么特质最能让你对一个人持续保持心动？",
+        hint: "区分“一时上头”和“长久吸引”的关键一题",
+        options: [
+          {
+            label: "两个人总有聊不完的新话题，还能互相推荐视野、一起去探索新东西",
+            scores: { chemistry: 4, resonance: 1 },
+            att: { secure: 1 },
+            trace: "你很难在停止成长的关系里维持热情；共同拓展世界边界，是你保持长期吸引力的源泉。"
+          },
+          {
+            label: "即使什么都不说，并排各自做着自己的事，也觉得无比自在踏实",
+            scores: { stability: 3, autonomy: 3 },
+            att: { secure: 2, avoidant: 1 },
+            trace: "你把“无压力的安静陪伴”视为亲密的最高形态，不需要时刻表演热情也能确认彼此相爱。"
+          },
+          {
+            label: "遇到生活里的琐碎考验时，对方依然愿意把情绪留好、把温柔给你",
+            scores: { warmth: 3, stability: 2 },
+            att: { secure: 2 },
+            trace: "你很清楚时间会冲淡光环，所以最看重对方在平淡与疲惫里的“底色教养与耐心”。"
+          },
+          {
+            label: "无论在一起多久，TA依然保持着对生活的审美、幽默感和一点小神秘",
+            scores: { chemistry: 3, autonomy: 2 },
+            att: { avoidant: 1, secure: 1 },
+            trace: "你需要伴侣始终保留“独立的魅力面”，完全失去个人光彩的关系会让你渐渐丧失好奇心。"
+          }
+        ]
+      },
+      {
+        id: "q6",
+        tag: "冲突本能",
+        title: "当你们因为一件重要的事发生分歧、气氛变僵时，你的真实反应是？",
+        hint: "冲突不是关系的例外，而是照出彼此底色的镜子",
+        options: [
+          {
+            label: "很难带着情绪过夜，恨不得当场把所有感受都摊开聊清楚",
+            scores: { resonance: 3, stability: 1 },
+            att: { anxious: 2, secure: 1 },
+            trace: "悬而未决的僵局会持续消耗你的安全感；你宁愿经历一场激烈的沟通，也无法忍受无声冷战。"
+          },
+          {
+            label: "会先压一下火气，提议各自冷静一两小时，情绪平复后再理性复盘",
+            scores: { autonomy: 3, stability: 3 },
+            att: { secure: 3 },
+            trace: "你具备成熟的情绪缓冲意识，懂得把“暂停一下”和“逃避问题”分开，避免在气头上说伤人的话。"
+          },
+          {
+            label: "先看对方是不是情绪崩了，愿意递个台阶、倒杯水，软化气氛再谈事",
+            scores: { warmth: 4, resonance: 1 },
+            att: { secure: 1, anxious: 1 },
+            trace: "冲突中你依然优先守护“关系本身”的温度，愿意先做缓冲垫，但要留意别因此长期委屈自己。"
+          },
+          {
+            label: "会突然变得很安静甚至想抽离，觉得“多说也没用，算了”",
+            scores: { autonomy: 2 },
+            att: { avoidant: 3 },
+            trace: "当你预期沟通无效或担心冲突升级时，本能的防御是“迅速撤回内心”，用降温来避免进一步失望。"
+          }
+        ]
+      },
+      {
+        id: "q7",
+        tag: "边界考验",
+        title: "如果发现对方手机里还留着前任的联系方式（但近期没有暧昧），你会？",
+        hint: "边界感没有标准答案，只在乎它是否与你的底线匹配",
+        options: [
+          {
+            label: "直接坦诚问清楚为什么留着，比起删不删，我更在意TA的态度是否坦荡",
+            scores: { stability: 3, autonomy: 2 },
+            att: { secure: 3 },
+            trace: "你解决疑虑的方式是“核实事实与态度”，透明度和坦荡感比形式上的删除更能说服你。"
+          },
+          {
+            label: "心里会不舒服，会明确告诉对方我介意，希望对方能顾及我的感受删掉",
+            scores: { warmth: 2, stability: 2 },
+            att: { anxious: 2, secure: 1 },
+            trace: "你把“主动避嫌”视为表达偏爱的诚意；你愿意直接说出底线，希望对方在过去和现在之间明确站队。"
+          },
+          {
+            label: "嘴上说没事，但心里会默默起一根刺，接下来会不自觉观察TA的举动",
+            scores: { resonance: 2 },
+            att: { anxious: 2, avoidant: 1 },
+            trace: "你有较强的自我保护本能，不确定表达介意会不会显得“小气”，于是把疑虑转入地下暗中考察。"
+          },
+          {
+            label: "只要当下对我真诚且没有越界行为，我不太会去管对方过去的人际关系",
+            scores: { autonomy: 4, chemistry: 1 },
+            att: { secure: 2, avoidant: 1 },
+            trace: "你在关系中赋予彼此高度的信任与自主权，认为过度管制手机无法换来真正的忠诚。"
+          }
+        ]
+      },
+      {
+        id: "q8",
+        tag: "生活蓝图",
+        title: "想象两年后一个最让你感到幸福的周末，画面更接近哪一种？",
+        hint: "你向往的日常模样，藏着最诚实的择偶方向",
+        options: [
+          {
+            label: "睡到自然醒，一起去菜市场买菜做饭，下午在沙发上窝着看电影",
+            scores: { warmth: 4, stability: 2 },
+            att: { secure: 2 },
+            trace: "你理想中的幸福是高度具象、触手可及的烟火气——稳定、温暖、充满彼此参与的日常。"
+          },
+          {
+            label: "临时起意自驾去没去过的小镇，拍很多照片，路上放着喜欢的歌瞎聊",
+            scores: { chemistry: 4, warmth: 1 },
+            att: { secure: 1 },
+            trace: "你需要生活里有“出逃的出口”和共同记忆点，能够一起折腾、一起保持少年感的伴侣最配你。"
+          },
+          {
+            label: "白天各自去健身、看展或见朋友，晚上碰面分享今天遇到的有趣细节",
+            scores: { autonomy: 4, chemistry: 1 },
+            att: { secure: 2, avoidant: 1 },
+            trace: "你向往“各自丰盛、夜晚汇合”的轻盈状态，独立与亲密之间有清晰的黄金比例。"
+          },
+          {
+            label: "泡两杯热饮坐在阳台，聊彼此最近的困惑、未来的规划和真心话",
+            scores: { resonance: 4, stability: 1 },
+            att: { secure: 2 },
+            trace: "对你来说，高质量的情感与认知同频本身就是最好的休闲，比任何外在活动都更治愈。"
+          }
+        ]
+      },
+      {
+        id: "q9",
+        tag: "隐性耗损",
+        title: "在过往或想象的关系里，哪一种相处状态最容易让你悄无声息地心累？",
+        hint: "排除法往往比正面想象更能看清你的核心需求",
+        options: [
+          {
+            label: "对方情绪阴晴不定、承诺经常落空，让你永远不知道下一步会发生什么",
+            scores: { stability: 4 },
+            att: { secure: 1, anxious: 1 },
+            trace: "失控与不可预测是你最大的能量黑洞；你宁可面对平淡的现实，也受不了情绪上的过山车。"
+          },
+          {
+            label: "话不投机，你认真分享感受时，对方只会回“哦”“多喝热水”或敷衍转移",
+            scores: { resonance: 4 },
+            att: { anxious: 1, secure: 1 },
+            trace: "情感上的“哑巴亏”最让你绝望；缺乏精神回应的关系会让你觉得两个人在一起反而更孤独。"
+          },
+          {
+            label: "总是你在操心、记住细节、收拾残局，对方却把你的付出当作理所当然",
+            scores: { warmth: 4 },
+            att: { secure: 1, anxious: 1 },
+            trace: "单向付出的失衡感会迅速抽干你的爱意；你不怕辛苦，但怕自己的温柔不被看见和珍惜。"
+          },
+          {
+            label: "对方控制欲太强，没有喘息空间，连你的情绪和社交时间都要被安排",
+            scores: { autonomy: 4 },
+            att: { avoidant: 2, secure: 1 },
+            trace: "侵占自我领地的关系会瞬间触发你的逃离本能；再好的出发点，越界了也会让你想退缩。"
+          }
+        ]
+      },
+      {
+        id: "q10",
+        tag: "核心底线",
+        title: "如果只能为未来的伴侣保留一项最珍贵的品质，你会把票投给？",
+        hint: "最后一题，它会为你画像的底色定调",
+        options: [
+          {
+            label: "极强的靠谱感与担当——答应的事做到，遇事不甩锅、不消失",
+            scores: { stability: 4 },
+            att: { secure: 2 },
+            trace: "你把“人格的稳固度”放在第一位，相信有了这个地基，其他美好才有生长的土壤。"
+          },
+          {
+            label: "深邃的共情力——永远愿意认真听我说话，懂我的笑也懂我的沉默",
+            scores: { resonance: 4 },
+            att: { secure: 1, anxious: 1 },
+            trace: "你终其一生都在寻找一份“不被评判的理解”，这会是你衡量亲密关系最核心的尺子。"
+          },
+          {
+            label: "持续的体贴与善良——把偏爱落实在行动上，待人待物都有温度",
+            scores: { warmth: 4 },
+            att: { secure: 2 },
+            trace: "你相信爱是一种具体而持久的善意，愿意和真正心软、顾家、懂得照顾他人感受的人走下去。"
+          },
+          {
+            label: "独立的灵魂与生命力——有自己的边界与光芒，能和我并肩探索世界",
+            scores: { autonomy: 2, chemistry: 3 },
+            att: { secure: 1, avoidant: 1 },
+            trace: "你追求的是“彼此成就的平等关系”，不渴望依附谁，也不想成为谁唯一的世界。"
+          }
+        ]
+      }
+    ];
+
+    const state = {
+      screen: "welcome", // welcome | quiz | analyzing | result
+      step: 0,
+      answers: {},
+      muted: false,
+      result: null,
+      activeTab: "overview" // overview | attachment | dimensions | trace | playbook
+    };
+
+    let audioCtx = null;
+
+    function playChime(freq = 440, duration = 0.09, vol = 0.035) {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("分析报告已复制");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("分析报告已复制");
+      } catch (e) {
+        showToast("复制失败，请手动选中复制");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getLevelLabel(score) {
+      if (score >= 82) return { text: "核心主导", cls: "bg-[#B84A39]/12 text-[#B84A39]" };
+      if (score >= 66) return { text: "明显偏高", cls: "bg-[#3F665D]/12 text-[#3F665D]" };
+      if (score >= 48) return { text: "均衡弹性", cls: "bg-[#A67638]/12 text-[#8A612B]" };
+      return { text: "内敛留白", cls: "bg-[#6A6158]/12 text-[#6A6158]" };
+    }
+
+    function computeResult() {
+      const dimRaw = { stability: 0, resonance: 0, warmth: 0, autonomy: 0, chemistry: 0 };
+      const dimMax = { stability: 0, resonance: 0, warmth: 0, autonomy: 0, chemistry: 0 };
+      const attRaw = { secure: 0, anxious: 0, avoidant: 0 };
+
+      QUESTIONS.forEach((q) => {
+        const idx = state.answers[q.id];
+        if (typeof idx === "number" && q.options[idx]) {
+          const opt = q.options[idx];
+          Object.keys(dimRaw).forEach((k) => {
+            dimRaw[k] += opt.scores[k] || 0;
+          });
+          Object.keys(attRaw).forEach((k) => {
+            attRaw[k] += (opt.att && opt.att[k]) ? opt.att[k] : 0;
+          });
+        }
+        Object.keys(dimMax).forEach((k) => {
+          let m = 0;
+          q.options.forEach((o) => {
+            if ((o.scores[k] || 0) > m) m = o.scores[k];
+          });
+          dimMax[k] += m;
+        });
+      });
+
+      const pct = {};
+      Object.keys(dimRaw).forEach((k) => {
+        const ratio = dimMax[k] ? dimRaw[k] / dimMax[k] : 0;
+        // Map cleanly into 24 - 97 range so charts remain legible and informative
+        pct[k] = Math.round(24 + ratio * 73);
+      });
+
+      const sorted = Object.keys(dimRaw).sort((a, b) => dimRaw[b] - dimRaw[a] || pct[b] - pct[a]);
+      const primaryKey = sorted[0];
+      const secondaryKey = sorted[1];
+      const lowestKey = sorted[sorted.length - 1];
+
+      const attSum = (attRaw.secure + attRaw.anxious + attRaw.avoidant) || 1;
+      const attPct = {
+        secure: Math.round((attRaw.secure / attSum) * 100),
+        anxious: Math.round((attRaw.anxious / attSum) * 100),
+        avoidant: Math.round((attRaw.avoidant / attSum) * 100)
+      };
+      // Ensure percentages sum cleanly to 100
+      const diff = 100 - (attPct.secure + attPct.anxious + attPct.avoidant);
+      const maxAttKey = Object.keys(attRaw).sort((a, b) => attRaw[b] - attRaw[a])[0];
+      attPct[maxAttKey] += diff;
+
+      let attProfile;
+      if (attPct.secure >= 55 || (attPct.secure > attPct.anxious && attPct.secure > attPct.avoidant && Math.abs(attPct.anxious - attPct.avoidant) <= 15)) {
+        attProfile = {
+          name: "安全锚定倾向",
+          summary: "你内心具备不错的情感弹性：既能够表达需要，也能在关系出现波动时给自己和对方留出缓冲空间。你不太容易用极端手段试探对方，而是更倾向于用坦诚沟通解决分歧。",
+          stressPattern: "遇到危机时通常会短暂不安，但很快能回到事实层面梳理问题。",
+          growthTip: "继续保持这种清晰的表达方式，同时留意不要在感情里总充当“无限包容的稳定器”，你的疲惫同样需要被照顾。"
+        };
+      } else if (attPct.anxious > attPct.avoidant) {
+        attProfile = {
+          name: "敏锐追寻倾向",
+          summary: "你的情感雷达比大多数人更细腻，对语气变化、回复速度与情绪温差有着极高的敏感度。你在关系里往往投入很深，但一旦察觉到冷淡信号，内心很容易快速启动“提前预演失去”的警报。",
+          stressPattern: "不确定感上升时，容易反复复盘对话细节，既渴望靠近确认，又担心表达太多会显得麻烦或黏人。",
+          growthTip: "练习把“对方没回复”与“关系出问题”拆开看。感到不安时，直接说出具体需求（比如“我今天有点想听你说说话”），往往比试探或憋着更有效。"
+        };
+      } else {
+        attProfile = {
+          name: "独立防御倾向",
+          summary: "你非常珍惜自我秩序和心理边界。在关系感到压迫、失控或预期沟通无效时，你的本能是“迅速收起期待、退回自己的壳里”，用降温与冷静来保护自己免受失控伤害。",
+          stressPattern: "冲突升温时容易突然沉默、转移话题或感到疲惫想抽离，在伴侣眼中这可能被误读为“不在乎”。",
+          growthTip: "独立很珍贵，但偶尔让对方看到你其实也需要支持，并不会削弱你的力量。需要退回独处时，留一句明确的回归时间，会让关系安心得多。"
+        };
+      }
+
+      const pairKey = `${primaryKey}+${secondaryKey}`;
+      const pairInsight = PAIR_INSIGHTS[pairKey] || DIM_META[primaryKey].coreDesc;
+
+      // Dynamic compatibility & warning profiles
+      const matchMap = {
+        stability: ["答应的事会做到，哪怕是微小的约定", "情绪有缓冲力，不在失控时说狠话", "对未来有基本规划，愿意共同承担风险"],
+        resonance: ["认真听你讲话时，不会只敷衍给建议", "愿意分享内心脆弱面，而不只是展示强项", "能读懂你的停顿与潜台词，给予真诚回应"],
+        warmth: ["善于把口头喜欢翻译成具体的日常照拂", "懂得看见并回应你的付出，不视为理所当然", "在细节里记得你的喜好与禁忌，愿意花心思"],
+        autonomy: ["有自己热爱的世界，不把你当成唯一情绪出口", "遇事能直接沟通边界，不搞冷暴力或情绪勒索", "尊重你的社交与独处时间，不过度盘问控制"],
+        chemistry: ["保持好奇心和幽默感，能接住你的奇思妙想", "在各自领域有闪光点，能持续互相激发灵感", "愿意在平凡日常里共同制造新体验与小惊喜"]
+      };
+
+      const drainMap = {
+        stability: "忽冷忽热、嘴上承诺不断但行动总是缺席的“漂浮型伴侣”",
+        resonance: "回避一切深度情绪交流、遇事习惯用冷漠敷衍过去的“木讷型伴侣”",
+        warmth: "只享受被照顾、习惯理所当然且缺乏感恩反馈的“索取型伴侣”",
+        autonomy: "缺乏个人重心、动辄查岗试探或试图掌控你节奏的“高压型伴侣”",
+        chemistry: "一成不变、彻底放弃自我成长与生活情趣的“沉闷型伴侣”"
+      };
+
+      const traceList = QUESTIONS.map((q) => {
+        const idx = state.answers[q.id];
+        const opt = q.options[idx];
+        return {
+          num: q.id.toUpperCase(),
+          tag: q.tag,
+          title: q.title,
+          chosen: opt ? opt.label : "",
+          trace: opt ? opt.trace : ""
+        };
+      });
+
+      return {
+        primaryKey,
+        secondaryKey,
+        lowestKey,
+        primary: DIM_META[primaryKey],
+        secondary: DIM_META[secondaryKey],
+        lowest: DIM_META[lowestKey],
+        pct,
+        sorted,
+        attPct,
+        attProfile,
+        pairInsight,
+        matchTraits: [
+          ...matchMap[primaryKey].slice(0, 2),
+          matchMap[secondaryKey][0]
+        ],
+        drainPatterns: [
+          drainMap[primaryKey],
+          drainMap[secondaryKey]
+        ],
+        traceList,
+        actionPlan: [
+          `发挥你的「${DIM_META[primaryKey].label}」优势时，记得给彼此留出喘息空间：${DIM_META[primaryKey].needMore}`,
+          `你得分相对最低的维度是「${DIM_META[lowestKey].label}」（${pct[lowestKey]}%），不必强迫自己补成满格，但可以留意伴侣是否恰好看重这一点，避免错位。`,
+          attProfile.growthTip
+        ]
+      };
+    }
+
+    function buildPentagonRadar(pct) {
+      const cx = 160;
+      const cy = 148;
+      const maxR = 86;
+      const keys = ["stability", "resonance", "warmth", "autonomy", "chemistry"];
+      const angles = keys.map((k, i) => {
+        const rad = (-Math.PI / 2) + (i * 2 * Math.PI) / 5;
+        return {
+          key: k,
+          label: DIM_META[k].label,
+          dx: Math.cos(rad),
+          dy: Math.sin(rad),
+          rad
+        };
+      });
+
+      const levels = [0.25, 0.5, 0.75, 1];
+      const rings = levels.map((lvl) => {
+        const pts = angles.map((a) => `${(cx + a.dx * maxR * lvl).toFixed(1)},${(cy + a.dy * maxR * lvl).toFixed(1)}`).join(" ");
+        return `<polygon points="${pts}" fill="${lvl === 1 ? "rgba(239,234,225,0.45)" : "none"}" stroke="#DDD5C9" stroke-width="1" />`;
+      }).join("");
+
+      const spokes = angles.map((a) => {
+        return `<line x1="${cx}" y1="${cy}" x2="${(cx + a.dx * maxR).toFixed(1)}" y2="${(cy + a.dy * maxR).toFixed(1)}" stroke="#DDD5C9" stroke-width="1" stroke-dasharray="2 2" />`;
+      }).join("");
+
+      const dataPts = angles.map((a) => {
+        const v = (pct[a.key] || 0) / 100;
+        return { x: cx + a.dx * maxR * v, y: cy + a.dy * maxR * v };
+      });
+      const poly = dataPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+
+      const dots = dataPts.map((p) => {
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#B84A39" stroke="#FFFFFF" stroke-width="1.8" />`;
+      }).join("");
+
+      const labels = angles.map((a) => {
+        const lr = maxR + 28;
+        const lx = cx + a.dx * lr;
+        const ly = cy + a.dy * lr;
+        return `
+          <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" fill="#1F1B18" font-size="11.5" font-weight="600" text-anchor="middle">${a.label}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" fill="#B84A39" font-size="11" font-weight="700" text-anchor="middle">${pct[a.key]}%</text>
+        `;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 320 292" class="w-full max-w-[300px] mx-auto block" role="img" aria-label="五维心动雷达图">
+          ${rings}
+          ${spokes}
+          <polygon points="${poly}" fill="rgba(184, 74, 57, 0.22)" stroke="#B84A39" stroke-width="2.2" stroke-linejoin="round" />
+          ${dots}
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById("appContainer");
+
+      if (state.screen === "welcome") {
+        container.innerHTML = `
+          <div class="fade-in editorial-card p-6 sm:p-10 space-y-7">
+            <div class="space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6EAE6] text-[#B84A39] text-xs font-medium tracking-wide">
+                原创深度测评 · 双层心理模型
+              </div>
+              <h1 class="font-serif-sc text-3xl sm:text-[38px] font-bold leading-[1.24] text-[#1F1B18] tracking-tight">
+                真正让你心动的，<br />从来不只是“条件”。
+              </h1>
+              <p class="text-sm sm:text-[15px] text-[#5B534B] leading-relaxed">
+                相比于浮于表面的标签，这份 10 题情境测评会透过你在脆弱时刻、消息延迟、冲突冷战与边界考验中的本能反应，拆解出你的<strong>五维心动图谱</strong>与<strong>依恋应对倾向</strong>，并生成一份包含<strong>逐题心理复盘</strong>的深度报告。
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-xl bg-[#F7F3EC] border border-[#E3DBD0] p-4">
+                <p class="text-[11px] text-[#968D83] tracking-wider uppercase mb-1">测评维度</p>
+                <p class="text-sm font-semibold text-[#1F1B18]">5 大核心驱动力</p>
+                <p class="text-xs text-[#6A6158] mt-1">含 20 种主辅组合解读</p>
+              </div>
+              <div class="rounded-xl bg-[#F7F3EC] border border-[#E3DBD0] p-4">
+                <p class="text-[11px] text-[#968D83] tracking-wider uppercase mb-1">解析深度</p>
+                <p class="text-sm font-semibold text-[#1F1B18]">逐题心理复盘</p>
+                <p class="text-xs text-[#6A6158] mt-1">还原每个选择背后的线索</p>
+              </div>
+              <div class="rounded-xl bg-[#F7F3EC] border border-[#E3DBD0] p-4">
+                <p class="text-[11px] text-[#968D83] tracking-wider uppercase mb-1">预计时长</p>
+                <p class="text-sm font-semibold text-[#1F1B18]">约 1.5 - 2 分钟</p>
+                <p class="text-xs text-[#6A6158] mt-1">支持键盘 1-4 作答</p>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-3">
+              <button id="startBtn" type="button" class="px-7 py-3.5 rounded-full bg-[#1F1B18] hover:bg-[#B84A39] text-[#F7F3EC] text-sm font-semibold tracking-wide transition cursor-pointer shadow-md">
+                开始深度测评 →
+              </button>
+              <span class="text-xs text-[#857C72]">请凭第一直觉作答，选“真实的你”而不是“理想的你”。</span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("startBtn").addEventListener("click", () => {
+          playChime(523, 0.1);
+          state.screen = "quiz";
+          state.step = 0;
+          render();
+        });
+        return;
+      }
+
+      if (state.screen === "quiz") {
+        const q = QUESTIONS[state.step];
+        const prevIdx = state.answers[q.id];
+        const progressPct = ((state.step + 1) / QUESTIONS.length) * 100;
+        const keys = ["A", "B", "C", "D"];
+
+        container.innerHTML = `
+          <div class="fade-in space-y-5">
+            <!-- Progress header -->
+            <div class="flex items-center justify-between gap-4">
+              <button id="prevBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#6A6158] hover:text-[#1F1B18] transition cursor-pointer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+                ${state.step === 0 ? "返回首页" : "上一题"}
+              </button>
+              <span class="text-xs font-medium text-[#6A6158] tabular-nums">
+                <strong class="text-[#1F1B18]">${String(state.step + 1).padStart(2, "0")}</strong> / ${QUESTIONS.length} · ${q.tag}
+              </span>
+            </div>
+
+            <div class="h-1 w-full bg-[#E3DBD0] rounded-full overflow-hidden">
+              <div class="h-full bg-[#B84A39] rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+
+            <!-- Question card -->
+            <div class="editorial-card p-6 sm:p-8 space-y-6">
+              <div class="space-y-2">
+                <h2 class="font-serif-sc text-2xl sm:text-[26px] font-bold leading-snug text-[#1F1B18]">
+                  ${q.title}
+                </h2>
+                <p class="text-xs sm:text-sm text-[#7D746A]">
+                  ${q.hint}
+                </p>
+              </div>
+
+              <div class="space-y-3">
+                ${q.options.map((opt, idx) => `
+                  <button type="button" data-idx="${idx}" class="option-btn ${prevIdx === idx ? "selected" : ""}">
+                    <span class="option-key">${keys[idx]}</span>
+                    <span class="text-sm sm:text-[15px] leading-relaxed text-[#2A2521]">${opt.label}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("prevBtn").addEventListener("click", () => {
+          playChime(390, 0.07);
+          if (state.step === 0) {
+            state.screen = "welcome";
+          } else {
+            state.step -= 1;
+          }
+          render();
+        });
+
+        const optionBtns = container.querySelectorAll(".option-btn");
+        optionBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-idx"));
+            chooseOption(idx);
+          });
+        });
+        return;
+      }
+
+      if (state.screen === "analyzing") {
+        container.innerHTML = `
+          <div class="fade-in editorial-card p-10 sm:p-14 text-center space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-full bg-[#F6EAE6] border border-[#B84A39]/30 flex items-center justify-center breathe">
+              <span class="font-serif-sc text-2xl font-bold text-[#B84A39]">心</span>
+            </div>
+            <div class="space-y-2">
+              <p class="font-serif-sc text-xl font-bold text-[#1F1B18]">正在交叉比对你的 10 题反应线索…</p>
+              <p class="text-xs sm:text-sm text-[#7D746A]">正在生成五维图谱、依恋倾向与逐题心理复盘</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.screen === "result" && state.result) {
+        renderResult(container);
+      }
+    }
+
+    function chooseOption(idx) {
+      const q = QUESTIONS[state.step];
+      if (!q || !q.options[idx]) return;
+      playChime(440 + state.step * 28, 0.08);
+      state.answers[q.id] = idx;
+
+      const btns = document.querySelectorAll(".option-btn");
+      btns.forEach((b, i) => b.classList.toggle("selected", i === idx));
+
+      setTimeout(() => {
+        if (state.step < QUESTIONS.length - 1) {
+          state.step += 1;
+          render();
+        } else {
+          state.screen = "analyzing";
+          render();
+          setTimeout(() => {
+            state.result = computeResult();
+            state.activeTab = "overview";
+            state.screen = "result";
+            playChime(523, 0.14, 0.04);
+            setTimeout(() => playChime(659, 0.2, 0.035), 110);
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }, 950);
+        }
+      }, 190);
+    }
+
+    function renderResult(container) {
+      const r = state.result;
+      const tabs = [
+        { id: "overview", label: "画像总览" },
+        { id: "attachment", label: "依恋模式" },
+        { id: "dimensions", label: "五维拆解" },
+        { id: "trace", label: "逐题复盘" },
+        { id: "playbook", label: "契合与建议" }
+      ];
+
+      let tabContent = "";
+
+      if (state.activeTab === "overview") {
+        tabContent = `
+          <div class="fade-in space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="space-y-3">
+                <div class="text-xs text-[#968D83] uppercase tracking-widest">主导 × 辅助组合</div>
+                <h3 class="font-serif-sc text-2xl font-bold text-[#1F1B18]">
+                  ${r.primary.archetype} <span class="text-[#B84A39] font-normal">×</span> ${r.secondary.archetype}
+                </h3>
+                <p class="text-sm text-[#4A433C] leading-relaxed">
+                  ${r.pairInsight}
+                </p>
+                <div class="pt-2 space-y-2">
+                  ${r.sorted.slice(0, 3).map((k, i) => `
+                    <div class="flex items-center justify-between text-xs py-1.5 border-b border-[#EFEAE1]">
+                      <span class="text-[#5B534B]">${i + 1}. ${DIM_META[k].label}</span>
+                      <span class="font-semibold tabular-nums" style="color: ${DIM_META[k].color}">${r.pct[k]}%</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="rounded-2xl bg-[#FBF9F5] border border-[#E3DBD0] p-3">
+                ${buildPentagonRadar(r.pct)}
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#F6EAE6]/65 border border-[#B84A39]/20 p-5 space-y-1.5">
+              <p class="text-xs font-semibold text-[#B84A39] tracking-wide">一句话核心画像</p>
+              <p class="font-serif-sc text-base sm:text-lg text-[#1F1B18] leading-relaxed">
+                “${r.primary.tagline}”
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "attachment") {
+        tabContent = `
+          <div class="fade-in space-y-6">
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F0ED] text-[#3F665D] text-xs font-semibold">
+                压力与亲密反应模型
+              </div>
+              <h3 class="font-serif-sc text-2xl font-bold text-[#1F1B18]">${r.attProfile.name}</h3>
+              <p class="text-sm text-[#4A433C] leading-relaxed">${r.attProfile.summary}</p>
+            </div>
+
+            <div class="space-y-3 rounded-2xl bg-[#FBF9F5] border border-[#E3DBD0] p-5">
+              <p class="text-xs font-semibold text-[#6A6158] tracking-wide mb-2">你的三项依恋倾向占比（基于关键冲突与信息题）</p>
+              ${[
+                { key: "secure", label: "安全锚定（信任沟通与弹性）", color: "#3F665D", val: r.attPct.secure },
+                { key: "anxious", label: "敏锐追寻（对冷暖与确定性敏感）", color: "#B84A39", val: r.attPct.anxious },
+                { key: "avoidant", label: "独立防御（压力下倾向抽离保护）", color: "#405069", val: r.attPct.avoidant }
+              ].map((item) => `
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[#2A2521] font-medium">${item.label}</span>
+                    <span class="font-bold tabular-nums" style="color: ${item.color}">${item.val}%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-[#E8E1D7] overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-500" style="width: ${item.val}%; background: ${item.color}"></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="rounded-xl bg-[#F7F3EC] border border-[#E3DBD0] p-4 space-y-1.5">
+                <p class="text-xs font-semibold text-[#1F1B18]">压力下的典型反应</p>
+                <p class="text-xs sm:text-sm text-[#5B534B] leading-relaxed">${r.attProfile.stressPattern}</p>
+              </div>
+              <div class="rounded-xl bg-[#F7F3EC] border border-[#E3DBD0] p-4 space-y-1.5">
+                <p class="text-xs font-semibold text-[#3F665D]">自我安顿建议</p>
+                <p class="text-xs sm:text-sm text-[#5B534B] leading-relaxed">${r.attProfile.growthTip}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "dimensions") {
+        tabContent = `
+          <div class="fade-in space-y-4">
+            <p class="text-xs text-[#7D746A]">按你在本次作答中的权重由高到低排序，点击展开的每一项都对应你在现实关系里的盲点提醒：</p>
+            ${r.sorted.map((k, idx) => {
+              const d = DIM_META[k];
+              const lvl = getLevelLabel(r.pct[k]);
+              return `
+                <div class="rounded-2xl bg-[#FBF9F5] border border-[#E3DBD0] p-4 sm:p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white" style="background: ${d.color}">${idx + 1}</span>
+                      <h4 class="font-serif-sc text-lg font-bold text-[#1F1B18]">${d.label}</h4>
+                      <span class="text-[11px] px-2 py-0.5 rounded-full font-medium ${lvl.cls}">${lvl.text}</span>
+                    </div>
+                    <span class="text-sm font-bold tabular-nums" style="color: ${d.color}">${r.pct[k]}%</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-[#E8E1D7] overflow-hidden">
+                    <div class="h-full rounded-full" style="width: ${r.pct[k]}%; background: ${d.color}"></div>
+                  </div>
+                  <p class="text-sm text-[#4A433C] leading-relaxed">${d.coreDesc}</p>
+                  <div class="rounded-xl bg-white border border-[#E9E2D8] p-3 text-xs text-[#6A6158] leading-relaxed">
+                    <strong class="text-[#B84A39]">盲点提醒：</strong>${d.blindSpot}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (state.activeTab === "trace") {
+        tabContent = `
+          <div class="fade-in space-y-4">
+            <p class="text-xs text-[#7D746A]">以下是你刚刚做出的 10 个选择，以及每个选项背后折射出的心理线索：</p>
+            <div class="space-y-3">
+              ${r.traceList.map((item, i) => `
+                <div class="rounded-xl bg-[#FBF9F5] border border-[#E3DBD0] p-4 space-y-2">
+                  <div class="flex items-center gap-2 text-[11px] text-[#968D83]">
+                    <span class="font-bold text-[#B84A39]">${String(i + 1).padStart(2, "0")}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#EFEAE1] text-[#5B534B] font-medium">${item.tag}</span>
+                  </div>
+                  <p class="text-xs text-[#6A6158]">${item.title}</p>
+                  <p class="text-sm font-semibold text-[#1F1B18]">你的选择：${item.chosen}</p>
+                  <p class="text-xs sm:text-[13px] text-[#4A433C] leading-relaxed pt-1 border-t border-[#EBE4DA]">
+                    <span class="text-[#3F665D] font-semibold">心理线索：</span>${item.trace}
+                  </p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === "playbook") {
+        tabContent = `
+          <div class="fade-in space-y-5">
+            <div class="rounded-2xl bg-[#E6F0ED]/70 border border-[#3F665D]/20 p-5 space-y-3">
+              <p class="text-xs font-semibold text-[#3F665D] tracking-wide">最容易让你“越爱越安心”的伴侣特质</p>
+              <ul class="space-y-2 text-sm text-[#2A2521]">
+                ${r.matchTraits.map((t) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#3F665D] mt-2 shrink-0"></span>
+                    <span>${t}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-[#F6EAE6]/70 border border-[#B84A39]/20 p-5 space-y-3">
+              <p class="text-xs font-semibold text-[#B84A39] tracking-wide">最容易悄无声息消耗你的错配组合</p>
+              <ul class="space-y-2 text-sm text-[#2A2521]">
+                ${r.drainPatterns.map((p) => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#B84A39] mt-2 shrink-0"></span>
+                    <span>${p}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-[#FBF9F5] border border-[#E3DBD0] p-5 space-y-3">
+              <p class="text-xs font-semibold text-[#1F1B18] tracking-wide">3 条量身定制的恋爱行动建议</p>
+              <ol class="space-y-2.5 text-sm text-[#4A433C] leading-relaxed list-decimal pl-5">
+                ${r.actionPlan.map((step) => `<li>${step}</li>`).join("")}
+              </ol>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="fade-in space-y-5">
+          <!-- Hero Result Header -->
+          <div class="editorial-card p-6 sm:p-8 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#EFEAE1] pb-5">
+              <div class="space-y-1.5">
+                <p class="text-[11px] font-semibold tracking-widest uppercase text-[#B84A39]">你的深度心动画像</p>
+                <h2 class="font-serif-sc text-3xl sm:text-4xl font-bold text-[#1F1B18] leading-tight">
+                  ${r.primary.archetype}
+                </h2>
+                <p class="text-xs sm:text-sm text-[#6A6158]">
+                  主导：${r.primary.label}（${r.pct[r.primaryKey]}%） · 辅助：${r.secondary.label}（${r.pct[r.secondaryKey]}%） · ${r.attProfile.name}
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="copyBriefBtn" type="button" class="px-4 py-2 rounded-full bg-[#1F1B18] hover:bg-[#B84A39] text-[#F7F3EC] text-xs font-medium transition cursor-pointer">
+                  复制完整报告
+                </button>
+                <button id="retakeBtn" type="button" class="px-4 py-2 rounded-full border border-[#D8CFC2] bg-white hover:bg-[#F7F3EC] text-[#4A433C] text-xs font-medium transition cursor-pointer">
+                  重新测评
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist">
+              ${tabs.map((t) => `
+                <button type="button" data-tab="${t.id}" class="tab-btn ${state.activeTab === t.id ? "active" : ""}">
+                  ${t.label}
+                </button>
+              `).join("")}
+            </div>
+
+            <!-- Active Tab Body -->
+            <div class="pt-1">
+              ${tabContent}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playChime(480, 0.05, 0.025);
+          state.activeTab = btn.getAttribute("data-tab");
+          renderResult(container);
+        });
+      });
+
+      document.getElementById("retakeBtn").addEventListener("click", () => {
+        playChime(420, 0.08);
+        state.screen = "quiz";
+        state.step = 0;
+        state.answers = {};
+        state.result = null;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("copyBriefBtn").addEventListener("click", () => {
+        const text = [
+          `【心迹 · 亲密关系与心动倾向深度报告】`,
+          `核心原型：${r.primary.archetype} × ${r.secondary.archetype}`,
+          `依恋倾向：${r.attProfile.name}（安全 ${r.attPct.secure}% / 敏锐追寻 ${r.attPct.anxious}% / 独立防御 ${r.attPct.avoidant}%）`,
+          `五维得分：${r.sorted.map((k) => `${DIM_META[k].label} ${r.pct[k]}%`).join(" · ")}`,
+          ``,
+          `【组合解读】`,
+          r.pairInsight,
+          ``,
+          `【核心盲点】`,
+          r.primary.blindSpot,
+          ``,
+          `【最契合的伴侣特质】`,
+          ...r.matchTraits.map((t) => `• ${t}`),
+          ``,
+          `【容易消耗你的组合】`,
+          ...r.drainPatterns.map((p) => `• ${p}`),
+          ``,
+          `【行动建议】`,
+          ...r.actionPlan.map((s, i) => `${i + 1}. ${s}`)
+        ].join("\n");
+        copyText(text);
+      });
+    }
+
+    // Header actions
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      if (state.screen !== "welcome") {
+        playChime(400, 0.07);
+        state.screen = "welcome";
+        render();
+      }
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", () => {
+      state.muted = !state.muted;
+      document.getElementById("soundOnIcon").classList.toggle("hidden", state.muted);
+      document.getElementById("soundOffIcon").classList.toggle("hidden", !state.muted);
+      if (!state.muted) playChime(523, 0.07);
+    });
+
+    const methodModal = document.getElementById("methodModal");
+    document.getElementById("methodologyBtn").addEventListener("click", () => {
+      methodModal.classList.remove("hidden");
+      methodModal.classList.add("flex");
+    });
+    document.getElementById("closeMethodBtn").addEventListener("click", () => {
+      methodModal.classList.add("hidden");
+      methodModal.classList.remove("flex");
+    });
+    methodModal.addEventListener("click", (e) => {
+      if (e.target === methodModal) {
+        methodModal.classList.add("hidden");
+        methodModal.classList.remove("flex");
+      }
+    });
+
+    // Keyboard shortcuts during quiz
+    window.addEventListener("keydown", (e) => {
+      if (state.screen !== "quiz") return;
+      if (methodModal.classList.contains("flex")) return;
+      if (e.key >= "1" && e.key <= "4") {
+        const idx = Number(e.key) - 1;
+        chooseOption(idx);
+      } else if (e.key === "ArrowLeft") {
+        if (state.step > 0) {
+          state.step -= 1;
+          render();
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
